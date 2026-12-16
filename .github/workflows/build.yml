@@ -16,10 +16,17 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build EXE
-        run: cargo build --release
+        shell: pwsh
+        run: |
+          $manifest = Get-ChildItem -Recurse -Filter Cargo.toml | Select-Object -First 1
+          if (-not $manifest) {
+            throw "Cargo.toml not found"
+          }
+          cargo build --release --manifest-path "$($manifest.FullName)"
 
       - name: Upload EXE
         uses: actions/upload-artifact@v4
         with:
           name: PC-Optimizer-v2
-          path: target/release/*.exe
+          path: '**/target/release/*.exe'
+          if-no-files-found: error
